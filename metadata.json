@@ -1,0 +1,6 @@
+{
+  "name": "Polis Zəngi",
+  "description": "Uşaqlar üçün Azərbaycan dilində əyləncəli polis zəngi tətbiqi",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
