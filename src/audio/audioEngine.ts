@@ -511,19 +511,42 @@ class PoliceCallAudioEngine {
     const cached = this.audioAvailabilityCache.get(url);
     if (cached !== undefined) return cached;
 
-    try {
-      const response = await fetch(url, { method: 'HEAD' });
-      const contentType = response.headers.get('content-type') || '';
-      const isValidAudio =
-        response.ok &&
-        !contentType.includes('text/html') &&
-        !contentType.includes('application/json');
-      this.audioAvailabilityCache.set(url, isValidAudio);
-      return isValidAudio;
-    } catch {
-      this.audioAvailabilityCache.set(url, false);
-      return false;
-    }
+    // Telefon (APK) daxilində HEAD sorğusu etibarsız işləyir, ona görə
+    // faylın olub-olmadığını birbaşa audio elementi ilə yoxlayırıq.
+    const result = await new Promise<boolean | null>((resolve) => {
+      const probe = new Audio();
+      let done = false;
+      const finish = (value: boolean | null) => {
+        if (done) return;
+        done = true;
+        window.clearTimeout(timer);
+        probe.onloadedmetadata = null;
+        probe.oncanplay = null;
+        probe.onerror = null;
+        try {
+          probe.removeAttribute('src');
+          probe.load();
+        } catch {
+          // ignore
+        }
+        resolve(value);
+      };
+      const timer = window.setTimeout(() => finish(null), 8000);
+      probe.preload = 'metadata';
+      probe.onloadedmetadata = () => finish(true);
+      probe.oncanplay = () => finish(true);
+      probe.onerror = () => finish(false);
+      probe.src = url;
+      try {
+        probe.load();
+      } catch {
+        finish(false);
+      }
+    });
+
+    if (result === null) return false;
+    this.audioAvailabilityCache.set(url, result);
+    return result;
   }
 
   private async playSingleLine(
