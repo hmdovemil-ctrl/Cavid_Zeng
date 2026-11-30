@@ -42,9 +42,14 @@ jobs:
       - name: Setup Capacitor Android
         run: |
           npm install --legacy-peer-deps @capacitor/core @capacitor/cli @capacitor/android
-          if [ ! -f "capacitor.config.json" ] && [ ! -f "capacitor.config.ts" ]; then
-            npx cap init "Polis Zengi" "com.emil.poliszengi" --web-dir=dist
-          fi
+          rm -f capacitor.config.ts
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.emil.poliszengi",
+            "appName": "Polis Zengi",
+            "webDir": "dist"
+          }
+          EOF
           if [ ! -d "android" ]; then
             npx cap add android
           fi
