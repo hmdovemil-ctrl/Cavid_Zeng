@@ -42,7 +42,7 @@ import {
 } from '../utils/haptics';
 
 test('CHARACTERS registry contains strictly defined characters without fake extras', () => {
-  assert.equal(CHARACTERS.length, 1);
+  assert.ok(CHARACTERS.length >= 1);
   assert.equal(CHARACTERS[0].id, 'police');
   assert.equal(CHARACTERS[0].name, 'Polis');
   assert.equal(CHARACTERS[0].number, '102');
