@@ -1,3 +1,5 @@
+import extraCharacterList from '../characters.json';
+
 export type CharacterId = string;
 
 export type MainTab = 'telefon' | 'elaqeler' | 'sevimliler';
@@ -130,6 +132,41 @@ export interface StoredScenario {
   lines: StoredScenarioLine[];
 }
 
+interface ExtraCharacterEntry {
+  id: string;
+  name: string;
+  number: string;
+  icon?: string;
+}
+
+function iconToAvatarUrl(icon: string | undefined): string {
+  const svgs: Record<string, string> = {
+    medical:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill="#0f172a"/><circle cx="60" cy="60" r="46" fill="#0284c7"/><rect x="51" y="32" width="18" height="56" rx="5" fill="#ffffff"/><rect x="32" y="51" width="56" height="18" rx="5" fill="#ffffff"/></svg>',
+    fire:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill="#7f1d1d"/><circle cx="60" cy="60" r="46" fill="#dc2626"/><path d="M62 24c8 14 22 22 22 40a24 24 0 1 1-48 0c0-10 5-18 11-24 1 7 5 11 10 11-2-10 1-20 5-27z" fill="#fde047"/></svg>',
+    santa:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill="#14532d"/><circle cx="60" cy="68" r="30" fill="#fed7aa"/><path d="M28 54c4-22 20-34 32-34s28 12 32 34z" fill="#dc2626"/><rect x="24" y="48" width="72" height="12" rx="6" fill="#ffffff"/><circle cx="60" cy="20" r="8" fill="#ffffff"/><path d="M34 72c6 18 16 26 26 26s20-8 26-26z" fill="#ffffff"/></svg>',
+  };
+  if (icon === 'police') return POLICE_AVATAR_URL;
+  const svg = icon ? svgs[icon] : undefined;
+  return svg ? `data:image/svg+xml;utf8,${encodeURIComponent(svg)}` : '';
+}
+
+const EXTRA_CHARACTERS: readonly CharacterDefinition[] = (
+  extraCharacterList as ExtraCharacterEntry[]
+).map((entry) => ({
+  id: entry.id,
+  name: entry.name,
+  number: entry.number,
+  avatarUrl: iconToAvatarUrl(entry.icon),
+  audioBasePath: `/audio/${entry.id}`,
+  isFavorite: true,
+  isBuiltIn: true,
+  incomingScenarios: createScenarioSet(entry.id, `/audio/${entry.id}`, 'incoming', [1, 2, 3], 5),
+  outgoingScenarios: createScenarioSet(entry.id, `/audio/${entry.id}`, 'outgoing', [1, 2, 3], 5),
+}));
+
 /**
  * Central single source of truth for built-in user-defined characters.
  */
@@ -145,6 +182,7 @@ export const CHARACTERS: readonly CharacterDefinition[] = [
     incomingScenarios: POLICE_INCOMING_SCENARIOS,
     outgoingScenarios: POLICE_OUTGOING_SCENARIOS,
   },
+  ...EXTRA_CHARACTERS,
 ] as const;
 
 export const DEFAULT_CHARACTER_ID: CharacterId = CHARACTERS[0].id;
