@@ -1,3 +1,3 @@
 [
-  { "id": "doctor", "name": "Həkim", "number": "103", "icon": "medical" }
+  { "id": "doctor", "name": "Doktor", "number": "103", "image": "/avatars/doctor.jpg" }
 ]

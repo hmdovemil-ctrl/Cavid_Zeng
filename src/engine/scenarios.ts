@@ -137,6 +137,7 @@ interface ExtraCharacterEntry {
   name: string;
   number: string;
   icon?: string;
+  image?: string;
 }
 
 function iconToAvatarUrl(icon: string | undefined): string {
@@ -159,7 +160,7 @@ const EXTRA_CHARACTERS: readonly CharacterDefinition[] = (
   id: entry.id,
   name: entry.name,
   number: entry.number,
-  avatarUrl: iconToAvatarUrl(entry.icon),
+  avatarUrl: entry.image ? entry.image : iconToAvatarUrl(entry.icon),
   audioBasePath: `/audio/${entry.id}`,
   isFavorite: true,
   isBuiltIn: true,
